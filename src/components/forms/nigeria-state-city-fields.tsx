@@ -23,6 +23,11 @@ export type NigeriaStateCityFieldsProps = {
   onStateNameChange: (stateName: string) => void
   onCityNameChange: (cityName: string) => void
   onCountryChange?: (country: string) => void
+  /**
+   * Apply state, city, and country together. Use this when the parent replaces
+   * the whole form object — separate callbacks would overwrite each other.
+   */
+  onLocationChange?: (location: { state: string; city: string; country: string }) => void
   disabled?: boolean
   required?: boolean
   stateError?: string
@@ -41,6 +46,7 @@ export function NigeriaStateCityFields({
   onStateNameChange,
   onCityNameChange,
   onCountryChange,
+  onLocationChange,
   disabled = false,
   required = false,
   stateError,
@@ -83,18 +89,33 @@ export function NigeriaStateCityFields({
 
   const displayCountry = country.trim() !== '' ? country : DEFAULT_NIGERIA_COUNTRY
 
+  const applyLocation = (location: { state: string; city: string; country: string }) => {
+    if (onLocationChange) {
+      onLocationChange(location)
+      return
+    }
+    onStateNameChange(location.state)
+    onCityNameChange(location.city)
+    onCountryChange?.(location.country)
+  }
+
   const handleStateChange = (stateId: string) => {
     setSelectedStateId(stateId)
     const state = states.find((s) => String(s.id) === stateId)
-    onStateNameChange(state?.name ?? '')
-    onCityNameChange('')
-    onCountryChange?.(DEFAULT_NIGERIA_COUNTRY)
+    applyLocation({
+      state: state?.name ?? '',
+      city: '',
+      country: DEFAULT_NIGERIA_COUNTRY,
+    })
   }
 
   const handleCityChange = (cityId: string) => {
     const city = cities.find((c) => String(c.id) === cityId)
-    onCityNameChange(city?.name ?? '')
-    onCountryChange?.(DEFAULT_NIGERIA_COUNTRY)
+    applyLocation({
+      state: stateName,
+      city: city?.name ?? '',
+      country: DEFAULT_NIGERIA_COUNTRY,
+    })
   }
 
   return (

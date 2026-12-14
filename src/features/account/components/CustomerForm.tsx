@@ -115,6 +115,9 @@ function AddressSection({
             onStateNameChange={(state) => setField('state', state)}
             onCityNameChange={(city) => setField('city', city)}
             onCountryChange={(country) => setField('country', country)}
+            onLocationChange={({ state, city, country }) =>
+              onAddressChange({ ...address, state, city, country })
+            }
             required={required}
             stateError={fieldError(errors, `${prefix}.state`)}
             cityError={fieldError(errors, `${prefix}.city`)}

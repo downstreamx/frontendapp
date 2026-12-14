@@ -100,6 +100,14 @@ export function UserFormFields({ form, onChange, isEdit, companiesContext, roles
               onStateNameChange={(stateName) => setField('company_state', stateName)}
               onCityNameChange={(cityName) => setField('company_city', cityName)}
               onCountryChange={(country) => setField('company_country', country)}
+              onLocationChange={({ state, city, country }) =>
+                onChange({
+                  ...form,
+                  company_state: state,
+                  company_city: city,
+                  company_country: country,
+                })
+              }
               countryEditable
               className="space-y-1"
             />
